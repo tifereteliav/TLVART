@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סימולטור Magic Studio - בינה מלאכותית באחיות</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: #0f172a;
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* Magic Gradient Background */
+        .bg-magic {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0f172a 100%);
+            background-size: 200% 200%;
+            animation: gradientBg 10s ease infinite;
+        }
+        
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Slot Machine */
+        .slot-box {
+            font-size: 5rem;
+            line-height: 1;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.4);
+            border: 2px solid #a855f7;
+            border-radius: 1rem;
+            box-shadow: inset 0 0 20px rgba(168, 85, 247, 0.4);
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        /* Mockup Frames */
+        .mockup-phone {
+            width: 280px;
+            height: 560px;
+            border-radius: 40px;
+            border: 12px solid #1f2937;
+            background: #fff;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .mockup-phone::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 120px; height: 25px;
+            background: #1f2937;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            z-index: 10;
+        }
+
+        .mockup-watch {
+            width: 260px;
+            height: 300px;
+            border-radius: 50px;
+            border: 16px solid #374151;
+            background: #fff;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .mockup-canvas {
+            width: 320px;
+            height: 240px;
+            border-radius: 8px;
+            border: 10px solid #d1d5db;
+            background: #fff;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        /* Magic Morph Filters (CSS Magic!) */
+        .morph-gold {
+            filter: sepia(1) saturate(5) hue-rotate(10deg) brightness(1.2) drop-shadow(0 0 20px gold);
+            transform: scale(1.1);
+        }
+        .morph-neon {
+            filter: saturate(3) hue-rotate(160deg) brightness(1.5) drop-shadow(0 0 15px #00ffff) drop-shadow(0 0 30px #ff00ff);
+            transform: scale(1.2);
+        }
+        .morph-glass {
+            filter: grayscale(0.8) opacity(0.8) brightness(1.5) blur(0.5px) drop-shadow(0 10px 10px rgba(255,255,255,0.6));
+        }
+        .morph-dark {
+            filter: brightness(0.2) contrast(2) drop-shadow(5px 5px 0px #ef4444);
+            transform: scale(1.1);
+        }
+
+        /* Custom Backgrounds for Mockups */
+        .bg-clinic { background: linear-gradient(120deg, #e0f2fe 0%, #bae6fd 100%); }
+        .bg-cyber { background: radial-gradient(circle, #312e81 0%, #000000 100%); }
+        .bg-pop { background: repeating-linear-gradient(45deg, #fbcfe8, #fbcfe8 20px, #fce7f3 20px, #fce7f3 40px); }
+
+        /* General Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(var(--tw-scale-x, 1)); }
+            50% { transform: translateY(-15px) scale(var(--tw-scale-x, 1)); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        .pulse-magic {
+            animation: pulse-magic 2s infinite;
+        }
+        @keyframes pulse-magic {
+            0%, 100% { box-shadow: 0 0 15px rgba(168, 85, 247, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.9); }
+        }
+
+        .hidden-step { display: none; }
+        .fade-in { animation: fadeIn 0.5s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body class="bg-magic font-sans flex flex-col items-center justify-center py-10 px-4">
+
+    <!-- Step 1: The Spin -->
+    <div id="step1" class="glass-panel w-full max-w-lg rounded-3xl p-8 text-center fade-in">
+        <div class="mb-8">
+            <span class="inline-block py-1 px-3 rounded-full bg-purple-500/20 text-purple-300 text-sm font-bold mb-4 border border-purple-500/30">אתגר ה-AI הקליני 👩‍⚕️</span>
+            <h1 class="text-4xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">מה נעצב היום?</h1>
+            <p class="text-gray-300">לחצו על הכפתור כדי להגריל אובייקט רפואי לעיצוב</p>
+        </div>
+
+        <div class="slot-box mb-4" id="slotEmoji">❓</div>
+        <div class="text-2xl font-bold text-white mb-8 h-8" id="slotText"></div>
+
+        <button id="spinBtn" class="pulse-magic w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-4 px-8 rounded-xl text-xl transition-transform transform hover:scale-105 active:scale-95">
+            הגרל אובייקט! 🎰
+        </button>
+    </div>
+
+    <!-- Step 2: Editor (Magic Morph & Mockup) -->
+    <div id="step2" class="glass-panel w-full max-w-2xl rounded-3xl p-8 text-center hidden-step">
+        <h2 class="text-3xl font-black mb-2 text-white">סימולטור Magic Studio ✨</h2>
+        <p class="text-gray-300 mb-6">עצבו את האובייקט שלכם בלחיצת כפתור (ממש כמו בקאנבה!)</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Left: Preview -->
+            <div class="bg-gray-800/50 rounded-2xl p-6 flex flex-col items-center justify-center border border-gray-600 border-dashed">
+                <p class="text-sm text-gray-400 mb-4">תצוגה מקדימה</p>
+                <div id="previewEmoji" class="text-7xl transition-all duration-500 animate-float"></div>
+            </div>
+
+            <!-- Right: Controls -->
+            <div class="text-right space-y-6">
+                <!-- Magic Morph Options -->
+                <div>
+                    <h3 class="font-bold text-purple-300 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        Magic Morph (טקסטורה)
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button class="texture-btn p-2 rounded-lg bg-gray-700 hover:bg-yellow-600 border border-transparent transition-all" data-morph="morph-gold">🏆 זהב טהור</button>
+                        <button class="texture-btn p-2 rounded-lg bg-gray-700 hover:bg-cyan-600 border border-transparent transition-all" data-morph="morph-neon">⚡ ניאון עתידני</button>
+                        <button class="texture-btn p-2 rounded-lg bg-gray-700 hover:bg-blue-400 border border-transparent transition-all" data-morph="morph-glass">🧊 זכוכית קפואה</button>
+                        <button class="texture-btn p-2 rounded-lg bg-gray-700 hover:bg-red-800 border border-transparent transition-all" data-morph="morph-dark">🧛‍♂️ אפל ודרמטי</button>
+                    </div>
+                </div>
+
+                <!-- Mockup Options -->
+                <div>
+                    <h3 class="font-bold text-pink-300 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        Mockup (מסגרת תצוגה)
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="mockup-btn p-2 rounded-lg bg-gray-700 hover:bg-gray-500 border border-transparent transition-all text-sm" data-mockup="mockup-phone" data-bg="bg-clinic">📱 נייד (קליניקה)</button>
+                        <button class="mockup-btn p-2 rounded-lg bg-gray-700 hover:bg-gray-500 border border-transparent transition-all text-sm" data-mockup="mockup-watch" data-bg="bg-cyber">⌚ שעון (סייבר)</button>
+                        <button class="mockup-btn p-2 rounded-lg bg-gray-700 hover:bg-gray-500 border border-transparent transition-all text-sm" data-mockup="mockup-canvas" data-bg="bg-pop">🖼️ קנבס (פופ)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button id="generateBtn" disabled class="mt-8 w-full bg-gray-600 text-gray-300 font-bold py-4 px-8 rounded-xl text-xl transition-all">
+            בחרו טקסטורה ומוקאפ כדי להמשיך...
+        </button>
+    </div>
+
+    <!-- Step 3: Generating Loading -->
+    <div id="step3" class="hidden-step w-full max-w-lg text-center fade-in">
+        <div class="text-6xl animate-spin mb-6">⚙️</div>
+        <h2 class="text-3xl font-bold text-white mb-2">מפעיל קסמי AI...</h2>
+        <p class="text-cyan-300 text-lg" id="loadingText">מחשב פיקסלים...</p>
+    </div>
+
+    <!-- Step 4: Final Result -->
+    <div id="step4" class="hidden-step w-full max-w-3xl text-center fade-in pb-10">
+        <h1 class="text-4xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500">התוצאה שלכם מוכנה! 🎉</h1>
+        <p class="text-gray-300 mb-8">ככה נראה שילוב של חדשנות קלינית ועיצוב.</p>
+        
+        <!-- Final Mockup Container -->
+        <div id="finalMockup" class="transition-all duration-700 transform scale-90">
+            <div id="finalBg" class="w-full h-full absolute inset-0 -z-10"></div>
+            <div class="w-full h-full flex items-center justify-center">
+                <div id="finalEmoji" class="text-9xl transition-all duration-1000 animate-float"></div>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" class="mt-12 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold py-3 px-8 rounded-full transition-all">
+            התחל עיצוב מחדש 🔄
+        </button>
+    </div>
+
+    <script>
+        // --- Data ---
+        const medicalItems = [
+            { icon: '🩺', name: 'סטטוסקופ' },
+            { icon: '💉', name: 'מזרק אינסולין' },
+            { icon: '🫀', name: 'לב אנטומי' },
+            { icon: '💊', name: 'כמוסת תרופה' },
+            { icon: '🔬', name: 'מיקרוסקופ' },
+            { icon: '🧠', name: 'מוח (נוירולוגיה)' },
+            { icon: '🩸', name: 'בדיקת דם' },
+            { icon: '📋', name: 'לוח רפואי' }
+        ];
+
+        // --- State ---
+        let selectedItem = null;
+        let selectedTexture = null;
+        let selectedMockup = null;
+        let selectedBg = null;
+
+        // --- Elements ---
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step4 = document.getElementById('step4');
+        const spinBtn = document.getElementById('spinBtn');
+        const slotEmoji = document.getElementById('slotEmoji');
+        const slotText = document.getElementById('slotText');
+        const previewEmoji = document.getElementById('previewEmoji');
+        const generateBtn = document.getElementById('generateBtn');
+
+        // --- Step 1: Spin ---
+        spinBtn.addEventListener('click', () => {
+            spinBtn.disabled = true;
+            spinBtn.classList.remove('pulse-magic');
+            let spins = 0;
+            const maxSpins = 20;
+            
+            // Rapid rotation
+            const interval = setInterval(() => {
+                const randomItem = medicalItems[Math.floor(Math.random() * medicalItems.length)];
+                slotEmoji.textContent = randomItem.icon;
+                slotText.textContent = randomItem.name;
+                spins++;
+                
+                if (spins >= maxSpins) {
+                    clearInterval(interval);
+                    selectedItem = randomItem;
+                    slotEmoji.classList.add('scale-125', 'transition-transform');
+                    
+                    // Move to Step 2
+                    setTimeout(() => {
+                        step1.classList.add('hidden-step');
+                        step2.classList.remove('hidden-step');
+                        step2.classList.add('fade-in');
+                        previewEmoji.textContent = selectedItem.icon;
+                    }, 1500);
+                }
+            }, 100); // speed of spin
+        });
+
+        // --- Step 2: Selection Logic ---
+        const checkReady = () => {
+            if (selectedTexture && selectedMockup) {
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('bg-gray-600', 'text-gray-300');
+                generateBtn.classList.add('bg-gradient-to-r', 'from-green-500', 'to-emerald-600', 'text-white', 'pulse-magic');
+                generateBtn.textContent = 'צור יצירת אומנות! 🚀';
+            }
+        };
+
+        // Texture Buttons
+        document.querySelectorAll('.texture-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Remove active styling from all
+                document.querySelectorAll('.texture-btn').forEach(b => b.classList.remove('border-white', 'scale-105'));
+                // Add active styling
+                e.target.classList.add('border-white', 'scale-105');
+                
+                // Remove old morph class
+                if(selectedTexture) previewEmoji.classList.remove(selectedTexture);
+                
+                selectedTexture = e.target.getAttribute('data-morph');
+                previewEmoji.classList.add(selectedTexture);
+                checkReady();
+            });
+        });
+
+        // Mockup Buttons
+        document.querySelectorAll('.mockup-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.mockup-btn').forEach(b => b.classList.remove('border-white', 'scale-105'));
+                e.target.classList.add('border-white', 'scale-105');
+                
+                selectedMockup = e.target.getAttribute('data-mockup');
+                selectedBg = e.target.getAttribute('data-bg');
+                checkReady();
+            });
+        });
+
+        // --- Step 3 & 4: Generate ---
+        generateBtn.addEventListener('click', () => {
+            step2.classList.add('hidden-step');
+            step3.classList.remove('hidden-step');
+            
+            const loadingTexts = ["מחיל טקסטורות...", "מרנדר אובייקט...", "מתאים למסגרת Mockup...", "קסם של קאנבה עובד..."];
+            let idx = 0;
+            const textInterval = setInterval(() => {
+                idx++;
+                if(idx < loadingTexts.length) {
+                    document.getElementById('loadingText').textContent = loadingTexts[idx];
+                }
+            }, 800);
+
+            setTimeout(() => {
+                clearInterval(textInterval);
+                step3.classList.add('hidden-step');
+                step4.classList.remove('hidden-step');
+                
+                // Setup Final Mockup
+                const finalContainer = document.getElementById('finalMockup');
+                const finalEmoji = document.getElementById('finalEmoji');
+                const finalBgEl = document.getElementById('finalBg');
+
+                finalContainer.className = `transition-all duration-700 transform scale-100 ${selectedMockup}`;
+                finalBgEl.className = `w-full h-full absolute inset-0 -z-10 ${selectedBg}`;
+                finalEmoji.textContent = selectedItem.icon;
+                finalEmoji.className = `text-9xl transition-all duration-1000 animate-float ${selectedTexture}`;
+
+                // Trigger Confetti!
+                fireConfetti();
+
+            }, 3500);
+        });
+
+        // --- Confetti Logic ---
+        function fireConfetti() {
+            const colors = ['#a855f7', '#ec4899', '#06b6d4', '#f59e0b', '#10b981'];
+            for (let i = 0; i < 100; i++) {
+                createConfettiPiece(colors[Math.floor(Math.random() * colors.length)]);
+            }
+        }
+
+        function createConfettiPiece(color) {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.width = Math.random() * 10 + 5 + 'px';
+            confetti.style.height = Math.random() * 20 + 10 + 'px';
+            confetti.style.backgroundColor = color;
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.top = '-20px';
+            confetti.style.zIndex = '9999';
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+            confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+            
+            document.body.appendChild(confetti);
+
+            const animation = confetti.animate([
+                { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+                { transform: `translate3d(${Math.random()*200 - 100}px, 100vh, 0) rotate(${Math.random()*720}deg)`, opacity: 0 }
+            ], {
+                duration: Math.random() * 2000 + 1500,
+                easing: 'cubic-bezier(.37,0,.63,1)'
+            });
+
+            animation.onfinish = () => confetti.remove();
+        }
+    </script>
+</body>
+</html>
